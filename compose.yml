@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+  
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://user:password@postgres:5432/mydb
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:latest}
+      AERO_DATA_BOX_API_KEY: ${AERO_DATA_BOX_API_KEY:?AERO_DATA_BOX_API_KEY must be set in .env}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:?TAVILY_API_KEY must be set in .env}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-true}
+      LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://apac.api.smith.langchain.com}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:?LANGSMITH_API_KEY must be set in .env}
+      LANGSMITH_AGENT_ID: tripplanneragent
+      LANGSMITH_AGENT_ENVIRONMENT: local
+      DEFAULT_ORIGIN: "DEL"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres

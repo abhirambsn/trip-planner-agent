@@ -1,0 +1,36 @@
+[project]
+name = "trip-planner-agent"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "airportsdata>=20261207",
+    "fastapi>=0.168.1",
+    "langchain>=1.7.0",
+    "langchain-community>=0.4.2",
+    "langchain-ollama>=1.0.0",
+    "langchain-mcp-adapters>=0.3.2",
+    "langchain-tavily>=0.2.18",
+    "langgraph-checkpoint-postgres>=3.3.0",
+    "mcp>=1.30.0",
+    "nest-asyncio>=1.6.0",
+    "psycopg-pool>=3.3.4",
+    "psycopg[binary]>=3.3.10",
+    "pycountry>=26.2.16",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+    "tavily-python>=0.8.5",
+    "uvicorn>=0.57.0",
+]
+
+[project.scripts]
+trip-planner-agent = "src.app:main"
+
+[tool.uv.build-backend]
+module-name = "src"
+module-root = ""
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
