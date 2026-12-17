@@ -22,14 +22,12 @@ dependencies = [
     "requests>=2.34.2",
     "tavily-python>=0.8.5",
     "uvicorn>=0.57.0",
+    "pydantic-settings>=2.16.4",
 ]
 
 [project.scripts]
-trip-planner-agent = "src.app:main"
+trip-planner-agent = "trip_planner_agent.app:main"
 
-[tool.uv.build-backend]
-module-name = "src"
-module-root = ""
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
