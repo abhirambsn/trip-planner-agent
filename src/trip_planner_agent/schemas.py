@@ -8,10 +8,6 @@ class TripReview(BaseModel):
   approved: bool
   feedback: str = ""
 
-class GuardrailDecision(BaseModel):
-  allowed: bool
-  reason: str = ""
-
 class SupervisorDecision(BaseModel):
   allowed: bool
   reason: str = ""

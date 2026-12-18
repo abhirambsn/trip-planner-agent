@@ -82,7 +82,6 @@ async def run_travel_graph(graph: StateGraph, context: AgentContext, user_input:
       "flight_results": "",
       "hotel_results": "",
       "weather_results": "",
-      "budget_results": "",
       "itinerary": "",
       "approval_request": "",
       "approved": False,

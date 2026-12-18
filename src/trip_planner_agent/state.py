@@ -19,7 +19,6 @@ class TravelAgentState(TypedDict, total=False):
   weather_results: str
   itinerary: str
 
-  budget_results: str
   approval_request: str
   approved: bool
   human_feedback: str

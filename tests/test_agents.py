@@ -10,7 +10,6 @@ from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from trip_planner_agent.agent_graph import resume_travel_graph, run_travel_graph
-from trip_planner_agent.agents.budget import budget_agent
 from trip_planner_agent.agents.collector import collector_agent
 from trip_planner_agent.agents.flight import _flight_list_tool
 from trip_planner_agent.agents.itinerary import itinerary_agent
@@ -35,7 +34,6 @@ def planning_state(**overrides):
     "flight_results": "flights",
     "hotel_results": "hotels",
     "weather_results": "weather",
-    "budget_results": "budget",
     "itinerary": "itinerary",
   }
   state.update(overrides)
@@ -81,13 +79,13 @@ class TravelDateTests(unittest.TestCase):
 class ResponseValidationTests(unittest.IsolatedAsyncioTestCase):
   async def test_planning_nodes_reject_truncated_output(self):
     truncated = AIMessage(content="Day 1:", response_metadata={"done_reason": "length"})
-    for node in (budget_agent, itinerary_agent, collector_agent):
+    for node in (itinerary_agent, collector_agent):
       with self.subTest(node=node.__name__):
         with self.assertRaisesRegex(RuntimeError, "token limit"):
           await node(planning_state(), fake_runtime(truncated))
 
   async def test_planning_nodes_reject_empty_output(self):
-    for node in (budget_agent, itinerary_agent, collector_agent):
+    for node in (itinerary_agent, collector_agent):
       with self.subTest(node=node.__name__):
         with self.assertRaisesRegex(RuntimeError, "empty response"):
           await node(planning_state(), fake_runtime(AIMessage(content="  ")))
@@ -101,7 +99,7 @@ class ResponseValidationTests(unittest.IsolatedAsyncioTestCase):
 
     self.assertEqual(result["final_response"], "Final plan")
     prompt = runtime.context.llm.ainvoke.await_args.args[0][1].content
-    for value in ("flights", "hotels", "weather", "budget", "itinerary", "Cheaper hotel"):
+    for value in ("flights", "hotels", "weather", "itinerary", "Cheaper hotel"):
       self.assertIn(value, prompt)
 
   async def test_approved_collector_returns_draft_without_llm_call(self):

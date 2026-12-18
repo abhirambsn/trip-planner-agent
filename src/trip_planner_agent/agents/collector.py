@@ -53,9 +53,6 @@ async def collector_agent(state: TravelAgentState, runtime: Runtime[AgentContext
   Day-wise Itinerary:
   {state.get("itinerary", "")}
 
-  Budget Results:
-  {state.get("budget_results", "")}
-
   Human review Feedback:
   {feedback}
   """
