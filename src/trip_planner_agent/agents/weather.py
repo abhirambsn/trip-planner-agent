@@ -19,7 +19,7 @@ async def _lookup(tool: BaseTool, city: str, label: str) -> str:
       result,
       ensure_ascii=False
     )
-    return f"{label}: {text}"
+    return f"{label}: {text[:2000]}"
   except Exception:
     logger.exception("%s lookup failed for %s", label, city)
     return f"{label}: unavailable because the weather lookup failed."
@@ -57,7 +57,5 @@ async def weather_agent(state: TravelAgentState, runtime: Runtime[AgentContext])
 
   return {
     "weather_results": results,
-    "messages": [
-      AIMessage(content="Weather lookups completed; see results for availability.")
-    ],
+    "messages": [AIMessage(content="Weather lookups completed; see results for availability.")],
   }

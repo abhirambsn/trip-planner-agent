@@ -5,4 +5,5 @@ from trip_planner_agent.tools.registry import ToolRegistry
 @dataclass(frozen=True)
 class AgentContext:
   llm: ChatOllama
+  router_llm: ChatOllama
   tools: ToolRegistry

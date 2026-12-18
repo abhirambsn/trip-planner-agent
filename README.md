@@ -32,12 +32,14 @@ Install and start Ollama, then download the model:
 ollama pull gemma4:latest
 ```
 
-The defaults are `OLLAMA_MODEL=gemma4:latest` and
-`OLLAMA_BASE_URL=http://localhost:11434`; override them in `.env` if needed.
+The defaults are `OLLAMA_MODEL=gemma4:latest`,
+`OLLAMA_BASE_URL=http://localhost:11434` and `OLLAMA_NUM_CTX=16384`; override
+them in `.env` if needed. `OLLAMA_NUM_CTX` sets the context window per request
+(Ollama otherwise loads models with a small default such as 4096, which is too
+small for the final travel plan); larger values use more memory and are slower.
 The model must support tool calling for AeroDataBox lookups. No Groq key is
-required. Generation continues until the model stops (`num_predict=-1`).
-No application-level prompt-size, source-result, or output-token caps are
-configured. Ollama's model and runtime context capacity still applies.
+required. Responses are capped at 1500 output tokens (400 for routing, 900 for
+the flight agent), and tool results are trimmed before reaching the model.
 
 ## Aviation data
 

@@ -7,8 +7,12 @@ from langchain_core.messages import AIMessage, BaseMessage
 def response_text(response: BaseMessage, label: str) -> str:
   if not isinstance(response, AIMessage):
     raise RuntimeError(f"{label} returned an unexpected message type")
-  if response.response_metadata.get("done_reason") == "length":
-    raise RuntimeError(f"{label} exceeded the Ollama context window")
+  meta = response.response_metadata
+  if meta.get("done_reason") == "length":
+    raise RuntimeError(
+      f"{label} hit the Ollama token limit (prompt {meta.get('prompt_eval_count', '?')} "
+      f"+ output {meta.get('eval_count', '?')} tokens); raise num_ctx or num_predict"
+    )
   text = response.text.strip()
   if not text:
     raise RuntimeError(f"{label} returned an empty response")
@@ -28,8 +32,11 @@ def empty_constraint_object() -> dict[str, Any]:
   return {
       "destination": "",
       "origin": "",
+      "start_date": "",
+      "end_date": "",
       "duration": "",
       "budget": "",
       "travel_style": "",
-      "special_preferences": []
+      "special_preferences": [],
+      "assumptions": []
     }

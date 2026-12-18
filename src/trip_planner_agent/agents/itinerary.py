@@ -5,9 +5,22 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from trip_planner_agent.util import response_text
 
 SYSTEM_PROMPT = """
-You are an expert travel itinerary planner. 
-Analyze trip details and create a comprehensive day-by-day itinerary with costs and weather aware activities.
-Clearly label costs without live prices as approximate.
+You are an expert travel planner. Create the complete final response, suitable
+to send directly to the user, using these sections:
+1. Trip Summary
+2. Flight Information
+3. Hotel Information
+4. Weather Information
+5. Day-wise Itinerary
+6. Estimated Budget, including transport, lodging, meals and activities
+7. Final Recommendations
+
+Use the supplied research, constraints and dates. Clearly label unverified
+prices as approximate; do not invent availability or claim unverified facts.
+In the Trip Summary, list every assumption from the trip constraints (such as
+assumed dates or the city chosen for a country). Never ask the user for more
+details; plan with the supplied or assumed values.
+Keep the response useful and concise.
 """
 
 async def itinerary_agent(state: TravelAgentState, runtime: Runtime[AgentContext]):
@@ -16,17 +29,17 @@ async def itinerary_agent(state: TravelAgentState, runtime: Runtime[AgentContext
   User Query:
   {query}
 
+  Trip Constraints:
+  {state.get("trip_constraints", {})}
+
   Flight Information:
-  {state["flight_results"]}
+  {state.get("flight_results", "")}
 
   Hotel Information:
-  {state["hotel_results"]}
+  {state.get("hotel_results", "")}
 
   Weather Information:
-  {state["weather_results"]}
-
-  Budget Information:
-  {state.get("budget_results", "")}
+  {state.get("weather_results", "")}
   """
 
   approval_request = (

@@ -34,7 +34,11 @@ async def lifespan(app: FastAPI):
     tools = await ToolRegistry.create(settings, stack)
 
     app.state.graph = build_graph().compile(checkpointer=checkpointer)
-    app.state.context = AgentContext(llm=create_llm(settings), tools=tools)
+    app.state.context = AgentContext(
+      llm=create_llm(settings),
+      router_llm=create_llm(settings, num_predict=400, json_mode=True),
+      tools=tools
+    )
 
     yield
 

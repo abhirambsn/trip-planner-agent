@@ -27,6 +27,7 @@ class Settings(BaseSettings):
 
   ollama_base_url: AnyHttpUrl = "http://localhost:11434"
   ollama_model: str = "llama2"
+  ollama_num_ctx: int = 16384
 
 @lru_cache()
 def get_settings() -> Settings:

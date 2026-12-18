@@ -1,7 +1,7 @@
 from trip_planner_agent.state import TravelAgentState
 from langgraph.runtime import Runtime
 from trip_planner_agent.graph.context import AgentContext
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import AIMessage, SystemMessage, HumanMessage
 from trip_planner_agent.util import response_text
 
 SYSTEM_PROMPT = """
@@ -19,17 +19,23 @@ Ticket prices are estimates unless explicitly quoted otherwise.
 
 async def collector_agent(state: TravelAgentState, runtime: Runtime[AgentContext]):
   feedback = state.get("human_feedback", "").strip()
-  if (state.get("approved") is True and not feedback):
-    feedback = "The reviewer approved the draft; preserve its decisions."
-  else:
-    feedback += (
-      "\n\nApply the Human review feedback to revise the final response. "
-      "Use it as the latest travel preferences where it conflicts with the "
-      "original request or draft itinerary; preserve requirements it does not "
-      "change. Do not invent supporting facts or claim that revised flights, "
-      "hotels, prices or availability were verified. Explain any requested "
-      "changes that cannot be supported by the supplied information."
-    )
+  if state.get("approved") is True and not feedback:
+    itinerary = state.get("itinerary", "").strip()
+    if not itinerary:
+      raise RuntimeError("Cannot finalize an approved trip without an itinerary")
+    return {
+      "final_response": itinerary,
+      "messages": [AIMessage(content="Approved itinerary finalized without a rewrite.")]
+    }
+
+  feedback += (
+    "\n\nApply the Human review feedback to revise the final response. "
+    "Use it as the latest travel preferences where it conflicts with the "
+    "original request or draft itinerary; preserve requirements it does not "
+    "change. Do not invent supporting facts or claim that revised flights, "
+    "hotels, prices or availability were verified. Explain any requested "
+    "changes that cannot be supported by the supplied information."
+  )
   
   prompt = f"""
   User Query:
